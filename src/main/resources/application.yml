@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: hotel-management
+
+  # Gia tri mac dinh de chay local voi docker compose.
+  # Tren dev / test / production, ghi de bang bien moi truong (xem .env.example).
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/hotel?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC}
+    username: ${DB_USERNAME:hotel}
+    password: ${DB_PASSWORD:hotel}
+
+  jpa:
+    # Schema do Flyway quan ly; Hibernate chi kiem tra entity khop voi bang, khong tu tao/sua bang.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

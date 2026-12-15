@@ -1,0 +1,22 @@
+# Build
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secret: khong bao gio commit file .env that
+.env
+*.env
+!.env.example
+
+# Log
+*.log
+logs/

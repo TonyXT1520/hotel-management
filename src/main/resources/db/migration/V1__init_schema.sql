@@ -1,0 +1,24 @@
+-- =====================================================================
+-- V1: schema dau tien. PHAN NAY BAN TU VIET (muc tieu hoc cua tuan 1).
+-- Tham khao bang "Thiet ke database" trong tai lieu thiet ke du an.
+--
+-- Viec can lam:
+--   [ ] hotels, users, roles, user_roles
+--   [ ] floors, room_types, rooms (co cot version cho optimistic locking)
+--   [ ] rate_plans (HOURLY / OVERNIGHT / DAILY), tien dung DECIMAL(15,2)
+--   [ ] guests, bookings, stays
+--   [ ] services, stay_services (luu unit_price tai thoi diem ban)
+--   [ ] invoices, housekeeping_logs
+--   [ ] audit_logs (chi INSERT, khong UPDATE/DELETE)
+--   [ ] Index: bookings(room_id, check_in_expected, check_out_expected)
+--
+-- Quy uoc:
+--   - Ten bang so nhieu, snake_case; khoa chinh BIGINT AUTO_INCREMENT
+--   - Moi bang nghiep vu co hotel_id
+--   - Thoi gian luu UTC (DATETIME(6)), created_at / updated_at
+--   - ENGINE=InnoDB, utf8mb4
+--   - Da chay len moi truong nao roi thi KHONG sua file nay nua;
+--     thay doi tiep theo viet vao V2__..., V3__...
+--
+-- Viet xong: chay ./mvnw verify, roi nho Claude review.
+-- =====================================================================

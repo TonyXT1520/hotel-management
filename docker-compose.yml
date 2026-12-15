@@ -1,0 +1,48 @@
+# Chay local:
+#   docker compose up -d                -> chi MySQL + Redis, chay app tu IntelliJ
+#   docker compose --profile app up -d  -> chay ca app trong Docker
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: hotel-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-hotel}
+      MYSQL_USER: ${DB_USERNAME:-hotel}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-hotel}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      TZ: UTC
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: hotel-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  app:
+    build: .
+    container_name: hotel-app
+    profiles: ["app"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${DB_NAME:-hotel}?useSSL=false&allowPublicKeyRetrieval=true&connectionTimeZone=UTC
+      DB_USERNAME: ${DB_USERNAME:-hotel}
+      DB_PASSWORD: ${DB_PASSWORD:-hotel}
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql-data:

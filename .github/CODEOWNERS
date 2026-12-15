@@ -1,0 +1,6 @@
+# Moi thay doi o cac duong dan duoi day can ban duyet (bat "Require review from Code Owners" trong branch protection).
+
+*                       @TonyXT1520
+/src/test/              @TonyXT1520
+/src/main/resources/db/ @TonyXT1520
+/.github/               @TonyXT1520
