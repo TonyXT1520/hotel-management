@@ -10,7 +10,7 @@
 --   [ ] services, stay_services (luu unit_price tai thoi diem ban)
 --   [ ] invoices, housekeeping_logs
 --   [ ] audit_logs (chi INSERT, khong UPDATE/DELETE)
---   [ ] Index: bookings(room_id, check_in_expected, check_out_expected)
+--   [ ] Index: bookings(room_id, check_out_expected)
 --
 -- Quy uoc:
 --   - Ten bang so nhieu, snake_case; khoa chinh BIGINT AUTO_INCREMENT

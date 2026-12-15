@@ -111,7 +111,7 @@ Mọi bảng nghiệp vụ đều có `hotel_id` để sau này mở rộng thà
 | `invoices` | id, booking\_id, room\_amount, service\_amount, discount, total, paid\_at, created\_by | Chốt khi check-out, không sửa sau khi chốt |
 | `housekeeping_logs` | id, room\_id, status, done\_by, done\_at | Lịch sử dọn phòng |
 
-Index quan trọng nhất: `bookings(room_id, check_in_expected, check_out_expected)` để kiểm tra phòng trống nhanh.
+Index quan trọng nhất: `bookings(room_id, check_out_expected)` để kiểm tra phòng trống nhanh. Cột ngày trả phòng đứng thứ hai vì điều kiện check_out_expected > ngày bắt đầu loại được gần hết booking đã kết thúc, còn check_in_expected < ngày kết thúc thì hầu như booking cũ nào cũng thỏa. Kiểm chứng bằng EXPLAIN khi có dữ liệu.
 
 Bảng thêm cho giai đoạn nền tảng (thiết kế sẵn `hotel_id` ở trên giúp thêm các bảng này không phải sửa bảng cũ):
 
