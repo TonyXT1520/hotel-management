@@ -39,5 +39,12 @@ Mỗi package tính năng có: `*Controller`, `*Service`, `*Repository`, `dto/`,
 - Khóa dữ liệu chống đặt phòng trùng
 - Query báo cáo và tối ưu bằng `EXPLAIN`
 
+## Tiết kiệm token
+- Chỉ đọc file cần cho việc đang làm; không quét toàn bộ repo khi không được yêu cầu.
+- Khi đang sửa, chạy test có chọn lọc: `mvn -q test -Dtest=<TenTest>`. Chỉ chạy `mvn verify` đầy đủ trước khi mở pull request.
+- Chạy Maven với `-q`; khi build lỗi chỉ đọc phần lỗi, không in lại cả log.
+- Trả lời ngắn: nói đã làm gì và còn gì, không nhắc lại nội dung file.
+- Gặp lỗi đã thử sửa 2 lần không được: dừng lại, tóm tắt nguyên nhân nghi ngờ và hỏi, không thử mò tiếp.
+
 ## Khi review code
 Kiểm tra lần lượt: test cũ có bị sửa không → test mới có bao phủ trường hợp biên không → transaction và lock → phân quyền theo `hotel_id` → audit log → N+1 query.
