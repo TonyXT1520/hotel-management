@@ -1,6 +1,6 @@
 # Hotel management system - project design
 
-Bản xuất từ tài liệu thiết kế ngày 15/12/2026. Bản gốc: https://claude.ai/artifact/GbZwKdXgXPgQjs4SLKWooJ
+Bản xuất từ tài liệu thiết kế ngày 16/12/2026. Bản gốc: https://claude.ai/artifact/GbZwKdXgXPgQjs4SLKWooJ
 
 ## Tính năng
 
@@ -94,22 +94,29 @@ Backend là trọng tâm vì đó là vị trí bạn ứng tuyển; frontend v�
 
 Mọi bảng nghiệp vụ đều có `hotel_id` để sau này mở rộng thành chuỗi nhiều cơ sở mà không phải sửa schema. Tiền lưu `DECIMAL(15,2)`, tính toán bằng `BigDecimal`.
 
-| Bảng | Cột chính | Quan hệ |
+| Bảng | Cột chính | Ghi chú |
 | --- | --- | --- |
-| `hotels` | id, name, address, phone | Gốc của mọi dữ liệu |
-| `users` | id, hotel\_id, username, password\_hash, full\_name, status | Thuộc một khách sạn |
-| `roles`, `user_roles` | role code: OWNER, MANAGER, RECEPTIONIST, HOUSEKEEPING | Nhiều-nhiều với users |
+| `hotels` | id, name, address, phone, created\_at | Gốc của mọi dữ liệu |
+| `users` | id, hotel\_id, username, password\_hash, full\_name, status (ACTIVE / LOCKED), created\_at | UNIQUE (hotel\_id, username); nghỉ việc thì LOCKED, không xóa |
+| `roles`, `user_roles` | roles: id, code (OWNER, MANAGER, RECEPTIONIST, HOUSEKEEPING); user\_roles: khóa chính ghép (user\_id, role\_id) | Nhiều-nhiều; users → user\_roles CASCADE, roles → user\_roles RESTRICT |
 | `floors` | id, hotel\_id, name, sort\_order | Một tầng có nhiều phòng |
 | `room_types` | id, hotel\_id, name, capacity | Đơn, đôi, VIP… |
-| `rooms` | id, hotel\_id, floor\_id, room\_type\_id, code, status, version | `version` dùng cho optimistic locking; UNIQUE (hotel\_id, code) |
-| `rate_plans` | id, room\_type\_id, kind (HOURLY / OVERNIGHT / DAILY), first\_hour\_price, next\_hour\_price, price | Bảng giá theo loại phòng |
-| `guests` | id, hotel\_id, full\_name, id\_number, phone | Thông tin khách lưu trú |
-| `bookings` | id, hotel\_id, source, guest\_id, room\_type\_id, room\_id, check\_in\_expected, check\_out\_expected, status, deposit | Mọi kênh đặt (source: WALK\_IN / PHONE / ONLINE) dùng chung bảng này, nên kiểm tra phòng trống chỉ ở một chỗ. Giữ loại phòng; room\_id để NULL tới lúc check-in. Trạng thái: BOOKED, CHECKED\_IN, OVERSTAY, CHECKED\_OUT, CANCELLED |
-| `stays` | id, booking\_id, room\_id, actual\_check\_in, actual\_check\_out, rate\_plan\_id | Một booking có nhiều stay khi khách đổi phòng |
-| `services` | id, hotel\_id, name, price, unit | Menu dịch vụ, minibar |
-| `stay_services` | id, stay\_id, service\_id, quantity, unit\_price | Lưu giá tại thời điểm bán, không tham chiếu giá hiện tại |
-| `invoices` | id, booking\_id, room\_amount, service\_amount, discount, total, paid\_at, created\_by | Chốt khi check-out, không sửa sau khi chốt |
-| `housekeeping_logs` | id, room\_id, status, done\_by, done\_at | Lịch sử dọn phòng; nối rooms và users (done\_by) |
+| `rooms` | id, hotel\_id, floor\_id, room\_type\_id, code, status, version | UNIQUE (hotel\_id, code); `version` cho optimistic locking |
+| `rate_plans` | id, hotel\_id, room\_type\_id, kind (HOURLY / OVERNIGHT / DAILY), first\_hour\_price, next\_hour\_price, price, valid\_from, valid\_to | CHECK theo kind: HOURLY dùng giá giờ, còn lại dùng price; valid\_to NULL = không hết hạn |
+| `guests` | id, hotel\_id, full\_name, id\_type (CCCD / PASSPORT), id\_number, date\_of\_birth, nationality, phone | Đủ thông tin khai báo lưu trú |
+| `bookings` | id, hotel\_id, source (WALK\_IN / PHONE / ONLINE), guest\_id, room\_type\_id, room\_id, check\_in\_expected, check\_out\_expected, status, version, created\_by, created\_at | Mọi lượt chiếm phòng đều có booking, kể cả khách vãng lai, nên kiểm tra phòng trống chỉ ở một bảng. room\_id NULL tới khi gán phòng. CHECK (check\_out\_expected > check\_in\_expected). Trạng thái: BOOKED, CHECKED\_IN, OVERSTAY, CHECKED\_OUT, CANCELLED; hủy bằng trạng thái, không xóa |
+| `stays` | id, hotel\_id, booking\_id (NOT NULL), room\_id, rate\_plan\_id, status (IN\_HOUSE / CHECKED\_OUT), actual\_check\_in, actual\_check\_out, version, created\_by | Một booking có nhiều stay khi khách đổi phòng |
+| `stay_guests` | khóa chính ghép (stay\_id, guest\_id), is\_primary | Nhiều khách một phòng, đúng một người chính; stays → stay\_guests CASCADE |
+| `services` | id, hotel\_id, name, price, unit, active | Ngừng bán thì active = false, không xóa |
+| `stay_services` | id, hotel\_id, stay\_id, service\_id, quantity, unit\_price, created\_by, created\_at | unit\_price là giá tại lúc dùng |
+| `invoices` | id, hotel\_id, booking\_id, guest\_id (người trả tiền), invoice\_no, status (DRAFT / ISSUED / VOID), room\_amount, service\_amount, discount, total, policy\_snapshot, created\_by, created\_at, issued\_at | Một hóa đơn cho cả booking, gộp mọi stay; UNIQUE (hotel\_id, invoice\_no); đã ISSUED thì chỉ VOID, không sửa |
+| `payments` | id, hotel\_id, booking\_id, invoice\_id, kind (DEPOSIT / PAYMENT / REFUND), method (CASH / CARD / TRANSFER), amount, paid\_at, created\_by | Tiền cọc gắn booking, thanh toán gắn hóa đơn; một hóa đơn trả được nhiều lần |
+| `housekeeping_logs` | id, hotel\_id, room\_id, status, done\_by, done\_at | Lịch sử dọn phòng; nối rooms và users |
+| `audit_logs` | id, hotel\_id, actor\_id, actor\_roles, action, entity\_type, entity\_id, before\_json, after\_json, reason, ip, created\_at | Chỉ thêm, không sửa, không xóa |
+
+**Quy tắc xóa:** mọi khóa ngoại là RESTRICT, trừ users → user\_roles và stays → stay\_guests là CASCADE. Dữ liệu nghiệp vụ không bao giờ xóa cứng: nhân viên chuyển LOCKED, dịch vụ active = false, booking CANCELLED, hóa đơn VOID.
+
+**Nhận khách vãng lai:** lễ tân chọn phòng trống, quét CCCD, chọn cách tính giá, bấm xác nhận. Trong một transaction, hệ thống tạo booking (source WALK\_IN, status CHECKED\_IN), stay, stay\_guests và ghi audit log.
 
 Index quan trọng nhất: `bookings(room_id, check_out_expected)` để kiểm tra phòng trống nhanh. Cột ngày trả phòng đứng thứ hai vì điều kiện check\_out\_expected > ngày bắt đầu loại được gần hết booking đã kết thúc, còn check\_in\_expected < ngày kết thúc thì hầu như booking cũ nào cũng thỏa. Kiểm chứng bằng EXPLAIN khi có dữ liệu.
 
@@ -121,8 +128,8 @@ Bảng thêm cho giai đoạn nền tảng (thiết kế sẵn `hotel_id` ở tr
 | `hotel_policies` | id, hotel\_id, check\_in\_time, check\_out\_time, cancel\_free\_hours, deposit\_percent, early\_late\_fee\_rule | Một khách sạn một bản chính sách hiện hành |
 | `price_change_logs` | id, rate\_plan\_id, old\_value, new\_value, changed\_by, changed\_at | Lịch sử sửa giá và chính sách |
 | `customers` | id, email, phone, full\_name, password\_hash | Tài khoản khách đặt phòng, tách khỏi `users` của khách sạn |
-| `bookings (thêm cột)` | customer\_id (cho phép NULL), deposit\_amount, policy\_snapshot | `policy_snapshot` lưu chính sách tại lúc đặt để xử lý hủy/hoàn tiền đúng. Không tạo bảng đặt phòng riêng cho khách online: thêm các cột này vào bookings bằng một migration mới |
-| `payments` | id, booking\_id, provider, provider\_txn\_id, amount, status, idempotency\_key | `idempotency_key` chống ghi nhận trùng khi cổng thanh toán gọi callback nhiều lần |
+| `bookings (thêm cột)` | customer\_id (cho phép NULL), policy\_snapshot | `policy_snapshot` lưu chính sách tại lúc đặt để xử lý hủy/hoàn tiền đúng. Không tạo bảng đặt phòng riêng cho khách online: thêm các cột này vào bookings bằng một migration mới |
+| `payments` | Bảng đã có từ V1; giai đoạn 3 thêm provider, provider\_txn\_id, idempotency\_key | `idempotency_key` chống ghi nhận trùng khi cổng thanh toán gọi callback nhiều lần |
 | `subscription_plans`, `subscriptions` | plan: name, max\_rooms, monthly\_price; subscription: hotel\_id, plan\_id, start\_date, end\_date, status | Khóa tính năng khi hết hạn, không xóa dữ liệu |
 | `audit_logs` | id, hotel\_id, actor\_id, actor\_roles, action, entity\_type, entity\_id, before\_json, after\_json, reason, ip, created\_at | Đã có từ MVP; chi tiết ở mục Nhật ký thao tác |
 
