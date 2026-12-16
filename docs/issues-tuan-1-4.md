@@ -43,7 +43,7 @@ Hoàn tất môi trường phát triển và quy trình nhánh trước khi vi�
 Viết `src/main/resources/db/migration/V1__init_schema.sql` theo mục "Thiết kế database" trong `docs/design.md`.
 
 **Tiêu chí hoàn thành**
-- [ ] Đủ bảng: hotels, users, roles, user_roles, floors, room_types, rooms, rate_plans, guests, bookings, stays, services, stay_services, invoices, housekeeping_logs, audit_logs
+- [ ] Đủ bảng: hotels, users, roles, user_roles, floors, room_types, rooms, rate_plans, guests, bookings, stays, stay_guests, services, stay_services, invoices, payments, housekeeping_logs, audit_logs (18 bảng)
 - [ ] Mọi bảng nghiệp vụ có `hotel_id` và khóa ngoại tới `hotels`
 - [ ] Tiền dùng `DECIMAL(15,2)`; thời gian `DATETIME(6)` lưu UTC
 - [ ] `rooms` có cột `version` (optimistic locking)
