@@ -48,7 +48,7 @@ Viết `src/main/resources/db/migration/V1__init_schema.sql` theo mục "Thiết
 - [ ] Tiền dùng `DECIMAL(15,2)`; thời gian `DATETIME(6)` lưu UTC
 - [ ] `rooms` có cột `version` (optimistic locking)
 - [ ] `bookings.room_id` cho phép NULL (gán phòng lúc check-in)
-- [ ] Index `bookings(room_id, check_in_expected, check_out_expected)`
+- [ ] Index `bookings(room_id, check_out_expected)` (giải thích được vì sao check_out đứng thứ hai)
 - [ ] Ràng buộc UNIQUE hợp lý (ví dụ mã phòng trong một khách sạn)
 - [ ] `mvnw.cmd verify` xanh
 - [ ] Viết vài dòng trong pull request giải thích 2 lựa chọn thiết kế khó nhất
