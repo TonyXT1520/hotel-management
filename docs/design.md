@@ -92,12 +92,13 @@ Backend là trọng tâm vì đó là vị trí bạn ứng tuyển; frontend v�
 
 ## Thiết kế database
 
-Mọi bảng nghiệp vụ đều có `hotel_id` để sau này mở rộng thành chuỗi nhiều cơ sở mà không phải sửa schema. Tiền lưu `DECIMAL(15,2)`, tính toán bằng `BigDecimal`.
+Mọi bảng nghiệp vụ đều có `hotel_id` để sau này mở rộng thành chuỗi nhiều cơ sở mà không phải sửa schema; ngoại lệ duy nhất là `accounts` (danh tính đăng nhập, dùng chung cho mọi khách sạn người đó làm việc). Tiền lưu `DECIMAL(15,2)`, tính toán bằng `BigDecimal`.
 
 | Bảng | Cột chính | Ghi chú |
 | --- | --- | --- |
 | `hotels` | id, name, address, phone, created\_at | Gốc của mọi dữ liệu |
-| `users` | id, hotel\_id, username, password\_hash, full\_name, status (ACTIVE / LOCKED), created\_at | UNIQUE (hotel\_id, username); nghỉ việc thì LOCKED, không xóa |
+| `accounts` | id, email, phone, password\_hash, status (ACTIVE / LOCKED), created\_at | Danh tính đăng nhập, không có `hotel_id`. UNIQUE (email), UNIQUE (phone); CHECK có ít nhất email hoặc phone. Một account có nhiều `users` (mỗi khách sạn một) |
+| `users` | id, hotel\_id, account\_id, full\_name, status (ACTIVE / LOCKED), created\_at | Một người làm ở một khách sạn; không còn username, password\_hash (nằm ở `accounts`). UNIQUE (account\_id, hotel\_id); nghỉ việc ở một nơi thì LOCKED dòng đó, không xóa |
 | `roles`, `user_roles` | roles: id, code (OWNER, MANAGER, RECEPTIONIST, HOUSEKEEPING); user\_roles: khóa chính ghép (user\_id, role\_id) | Nhiều-nhiều; users → user\_roles CASCADE, roles → user\_roles RESTRICT |
 | `floors` | id, hotel\_id, name, sort\_order | Một tầng có nhiều phòng |
 | `room_types` | id, hotel\_id, name, capacity | Đơn, đôi, VIP… |
