@@ -42,6 +42,7 @@ public class SecurityConfig {
                 //         (gợi ý: có 2 cái, xem issue #3 và mục actuator trong application.yml)
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                 .requestMatchers("/actuator/health/**").permitAll()
+                .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated())    // còn lại: bắt buộc có token hợp lệ
 
             // Bật BearerTokenAuthenticationFilter: đọc header Authorization, kiểm tra chữ ký và exp
