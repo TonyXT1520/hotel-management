@@ -62,16 +62,18 @@ Viết `src/main/resources/db/migration/V1__init_schema.sql` theo mục "Thiết
 **Labels:** `auth` · **Tuần 2** · **Claude Code** (bạn phải giải thích lại được luồng filter)
 
 **Mô tả**
-- Đăng nhập bằng username/password, trả access token JWT
+- Đăng nhập bằng email hoặc số điện thoại + mật khẩu, trả access token JWT (15 phút)
+- `accounts` (danh tính + mật khẩu) tách khỏi `users` (một người làm ở một khách sạn): một account có thể làm ở nhiều khách sạn, mỗi nơi một `users` với vai trò riêng
+- Làm ở nhiều khách sạn thì phải chọn khách sạn khi đăng nhập; mỗi token gắn đúng một `users.id` và một `hotel_id`
 - 4 vai trò: OWNER, MANAGER, RECEPTIONIST, HOUSEKEEPING; một user có nhiều vai trò, quyền là hợp các vai trò
-- `hotel_id` lấy từ token, không bao giờ lấy từ request
+- `hotelId` trong request đăng nhập chỉ dùng để chọn nơi làm và luôn được đối chiếu với DB; sau đó `hotel_id` lấy từ token, không bao giờ lấy từ request
 - Mật khẩu băm bằng BCrypt
 
 **Tiêu chí hoàn thành**
-- [ ] `POST /api/auth/login` trả token; sai mật khẩu trả 401
+- [ ] `POST /api/auth/login` (email hoặc SĐT) trả token; mọi lỗi thông tin đăng nhập (sai mật khẩu, không có tài khoản, account hoặc user bị khóa, `hotelId` không phải nơi đang làm) đều trả 401 cùng một thông báo
+- [ ] Làm nhiều khách sạn mà không gửi `hotelId` trả 409 kèm danh sách `{ hotelId, hotelName }`, không cấp token
 - [ ] Endpoint không có token trả 401; sai vai trò trả 403
 - [ ] Test: user có 2 vai trò dùng được endpoint của cả 2 vai trò
-- [ ] Test: user khách sạn A không đọc được dữ liệu khách sạn B
 - [ ] Không log mật khẩu hay token
 - [ ] Bạn tự vẽ (giấy cũng được) luồng request đi qua Spring Security filter chain và dán ảnh vào pull request
 
@@ -111,6 +113,7 @@ Xem mục "Nhật ký thao tác (audit log)" trong `docs/design.md`.
 **Tiêu chí hoàn thành**
 - [ ] API thêm/sửa/xóa/xem cho floors, room_types, rooms
 - [ ] Mọi truy vấn lọc theo `hotel_id` của user đăng nhập
+- [ ] Test: user khách sạn A không đọc được dữ liệu khách sạn B (chuyển từ #3, vì #3 chưa có endpoint nghiệp vụ nào để thử)
 - [ ] Chỉ OWNER, MANAGER được thêm/sửa/xóa; mọi vai trò được xem
 - [ ] API sơ đồ phòng theo tầng: kiểm tra log SQL, không có N+1 query (ghi số query vào pull request)
 - [ ] Không xóa được phòng đang có booking (trả 409)
