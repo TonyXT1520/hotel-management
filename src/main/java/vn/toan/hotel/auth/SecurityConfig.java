@@ -29,20 +29,16 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain apiSecurity(HttpSecurity http, JwtAuthenticationConverter jwtConverter) throws Exception {
         http
-            // TODO 1: API dùng JWT trong header, không dùng cookie. Có cần CSRF không?
-            //         Gợi ý: CSRF tấn công dựa vào việc trình duyệt TỰ gửi kèm thứ gì?
+            // Token gửi qua header, trình duyệt không tự gửi kèm -> không có rủi ro CSRF
             .csrf(csrf -> csrf.disable())
 
-            // TODO 2: server có cần nhớ phiên đăng nhập (HttpSession) không, khi mỗi request đã mang token?
-            //         Chọn một giá trị trong SessionCreationPolicy
+            // Mỗi request tự mang token -> server không giữ phiên, instance nào cũng xử lý được (cần cho deploy blue-green)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
             .authorizeHttpRequests(auth -> auth
-                // TODO 3: những endpoint nào phải gọi được KHI CHƯA CÓ token?
-                //         (gợi ý: có 2 cái, xem issue #3 và mục actuator trong application.yml)
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                 .requestMatchers("/actuator/health/**").permitAll()
-                .requestMatchers("/error").permitAll()
+                .requestMatchers("/error").permitAll()  // để lỗi 400/404/500 không bị đổi thành 401
                 .anyRequest().authenticated())    // còn lại: bắt buộc có token hợp lệ
 
             // Bật BearerTokenAuthenticationFilter: đọc header Authorization, kiểm tra chữ ký và exp
@@ -59,8 +55,6 @@ public class SecurityConfig {
         converter.setJwtGrantedAuthoritiesConverter(roles);
         return converter;
     }
-
-    // ---- Phần "ống nước": mình cho sẵn, bạn chỉ cần đọc hiểu ----
 
     @Bean
     SecretKey jwtSecretKey(@Value("${app.jwt.secret}") String secret) {   // application.yml: app.jwt.secret: ${JWT_SECRET}
