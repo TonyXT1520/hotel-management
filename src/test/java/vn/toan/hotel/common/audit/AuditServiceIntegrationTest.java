@@ -102,7 +102,7 @@ class AuditServiceIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void recordFailureRollsBackTheBusinessChangeToo() {
-        String marker = "audit-rollback-" + System.nanoTime();
+        String marker = "audit-rollback-" + java.util.UUID.randomUUID().toString().substring(0, 8);
         long ghostUser = 987_654_321L; // không có trong users -> vi phạm FK actor_id
         loginAs(ghostUser, hotelId, List.of("OWNER"));
 

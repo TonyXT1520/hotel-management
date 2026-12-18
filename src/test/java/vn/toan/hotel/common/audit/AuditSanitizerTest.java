@@ -106,6 +106,21 @@ class AuditSanitizerTest {
     }
 
     @Test
+    void digitRunsLongerThanTwelveAreNotMaskedBecauseOfTheBoundary() {
+        String thirteen = "1234567890123";
+        String sixteen = "1234567890123456";
+        String twentyFive = "1".repeat(25);
+
+        assertThat(sanitizer.sanitizeText(thirteen)).isEqualTo(thirteen);
+        assertThat(sanitizer.sanitizeText("ma " + sixteen + " het")).isEqualTo("ma " + sixteen + " het");
+        assertThat(sanitizer.sanitizeText(twentyFive)).isEqualTo(twentyFive);
+        // Cũng đúng trong JSON snapshot, không chỉ trong sanitizeText.
+        assertThat(sanitized(Map.of("note", thirteen)).get("note").asString()).isEqualTo(thirteen);
+        // Đúng 12 số thì che, kể cả khi dính chữ hai bên (không có chữ số liền kề).
+        assertThat(sanitizer.sanitizeText("ID001234565678x")).isEqualTo("ID********5678x");
+    }
+
+    @Test
     void handlesNullsAndNonSecretValues() {
         Map<String, Object> snapshot = new LinkedHashMap<>();
         snapshot.put("idNumber", null);

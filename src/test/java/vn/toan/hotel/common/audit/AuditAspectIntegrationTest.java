@@ -52,6 +52,11 @@ class AuditAspectIntegrationTest extends AbstractIntegrationTest {
         return jdbc.queryForObject("SELECT COUNT(*) FROM audit_logs WHERE hotel_id = ?", Integer.class, hotelId);
     }
 
+    /** Hậu tố ngắn (8 ký tự hex kèm chữ): không bao giờ thành một dãy 12 chữ số để AuditSanitizer che nhầm. */
+    private static String shortId() {
+        return java.util.UUID.randomUUID().toString().substring(0, 8);
+    }
+
     private String hotelName() {
         return jdbc.queryForObject("SELECT name FROM hotels WHERE id = ?", String.class, hotelId);
     }
@@ -138,7 +143,7 @@ class AuditAspectIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void entityIdCanComeFromTheReturnedValue() {
-        String name = "Khach San Moi " + System.nanoTime();
+        String name = "Khach San Moi " + shortId();
         Long createdId = null;
         try {
             Map<String, Object> created = probe.createHotel(name);
