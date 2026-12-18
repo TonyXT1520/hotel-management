@@ -32,6 +32,7 @@ Mỗi package tính năng có: `*Controller`, `*Service`, `*Repository`, `dto/`,
 8. Không đưa secret, mật khẩu, dữ liệu khách thật vào code, test hay log. Số CCCD trong log phải che.
 9. Không thêm dependency mới nếu issue không yêu cầu; nếu cần, giải thích trong pull request.
 10. Làm việc trên nhánh `feature/<so-issue>-<mo-ta>`, không commit thẳng vào `develop`, `test`, `main`.
+11. Method `@Auditable` (và `@Transactional`) chỉ được gọi từ bean khác, không gọi qua `this` trong cùng class: proxy bị bỏ qua nên không có audit log. `@Auditable` bắt buộc đi cùng `@Transactional` (không readOnly), thiếu thì aspect ném lỗi.
 
 ## Phần chủ dự án tự làm (Claude chỉ review, không viết thay)
 - Thiết kế schema và index (migration V1)
