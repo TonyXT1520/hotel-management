@@ -252,7 +252,7 @@ Cảnh báo bất thường tự động gửi chủ khách sạn (ngưỡng ch�
 
 Ghi nhật ký sao cho an toàn:
 
-- Không ghi mật khẩu, token; số CCCD chỉ ghi dạng che (`0012****5678`).
+- Không ghi mật khẩu, token; số CCCD chỉ ghi dạng che, giữ 4 số cuối (`********5678`).
 - Chỉ chủ và quản lý xem được nhật ký; màn hình lọc theo nhân viên, ngày, loại thao tác, đối tượng.
 - Lưu tối thiểu theo thời hạn chủ khách sạn cấu hình (mặc định 2 năm); nhật ký của dữ liệu cá nhân xử lý theo yêu cầu xóa của khách đúng luật.
 

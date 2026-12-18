@@ -52,6 +52,12 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Spring AOP (@Auditable / AuditAspect, issue #4) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aspectj</artifactId>
+        </dependency>
+
         <!-- Health check cho deploy (/actuator/health) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

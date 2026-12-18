@@ -74,6 +74,8 @@ public abstract class AbstractIntegrationTest {
 
     @AfterEach
     void cleanUpData() {
+        // audit_logs có FK tới hotels và users nên phải xóa trước (chỉ dòng của khách sạn test đã tạo).
+        hotelIds.forEach(id -> jdbc.update("DELETE FROM audit_logs WHERE hotel_id = ?", id));
         // Thứ tự theo khóa ngoại: user_roles -> users -> accounts -> hotels. Không đụng roles (dữ liệu seed).
         for (Long id : userIds) {
             jdbc.update("DELETE FROM user_roles WHERE user_id = ?", id);
