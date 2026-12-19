@@ -13,6 +13,7 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import java.util.regex.Pattern;
 import java.util.regex.Matcher;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -189,6 +190,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             "Unique violation: errorCode={}, SQLState={}",
             sqlEx.getErrorCode(),
             sqlEx.getSQLState()
+        );
+    }
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
+
+        log.warn("Access denied: {}", ex.getMessage());
+
+        return ProblemDetail.forStatusAndDetail(
+            HttpStatus.FORBIDDEN,
+            "Bạn không có quyền thực hiện thao tác này"
         );
     }
 }

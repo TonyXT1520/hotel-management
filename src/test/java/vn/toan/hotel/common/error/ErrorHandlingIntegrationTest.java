@@ -264,4 +264,30 @@ public class ErrorHandlingIntegrationTest extends AbstractIntegrationTest {
 
         assertThat(after).isEqualTo(before);
     }
+
+    @Test
+    void khongDuQuyen_tra403_khongPhai500() throws Exception {
+
+        String token = tokenForUserWithRoles("RECEPTIONIST");
+
+        mockMvc.perform(get("/api/test/errors/owner-only")
+                .header("Authorization", "Bearer " + token))
+            .andExpect(status().isForbidden())
+            .andExpect(content().contentType(
+                MediaType.APPLICATION_PROBLEM_JSON))
+            .andExpect(jsonPath("$.detail")
+                .value("Bạn không có quyền thực hiện thao tác này"))
+            .andExpect(jsonPath("$.errorId").doesNotExist());
+    }
+
+    @Test
+    void duQuyen_tra200() throws Exception {
+
+        String token = tokenForUserWithRoles("OWNER");
+
+        mockMvc.perform(get("/api/test/errors/owner-only")
+                .header("Authorization", "Bearer " + token))
+            .andExpect(status().isOk())
+            .andExpect(content().string("ok"));
+    }
 }

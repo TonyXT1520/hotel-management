@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
@@ -94,5 +95,11 @@ public class ErrorProbeController {
             "Could not execute statement",
             sqlEx
         );
+    }
+
+    @GetMapping("/owner-only")
+    @PreAuthorize("hasRole('OWNER')")
+    public String ownerOnly() {
+        return "ok";
     }
 }
